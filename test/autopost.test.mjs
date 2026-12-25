@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { mkdtemp, mkdir, writeFile, readFile, cp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { checkCaption, loadPrices } from '../src/posts.mjs';
+import { checkCaption, loadPrices, validate } from '../src/posts.mjs';
 import { Facebook } from '../src/facebook.mjs';
 import { publishAll } from '../src/publish.mjs';
 
@@ -19,6 +19,15 @@ test('үнэ, утас, амлалтыг шалгана', () => {
   assert.match(checkCaption('Утас 98286600', prices)[0], /Зөвшөөрөөгүй/);
   assert.match(checkCaption('сайн байна уу', prices)[0], /алга/);
   assert.equal(checkCaption('10 сая, уушги, үнэгүй 9811-0837', prices).length, 3);
+});
+
+test('статистик тоог зөвхөн эх сурвалжтай нь зөвшөөрнө', async () => {
+  const st = [{ value: 216841, source: 'ҮСХ, 2019' }];
+  assert.deepEqual(checkCaption('216,841 байшин 98110837', prices, st), []);
+  assert.match(checkCaption('216,841 байшин 98110837', prices)[0], /байхгүй дүн/);
+  assert.match(checkCaption('216,841₮ 98110837', prices, st)[0], /байхгүй дүн/);
+  const p = { dir: '.', errors: [], caption: '216,841 байшин 98110837', meta: { status: 'draft', type: 'photos', publish_at: '2027-01-05T20:00:00+08:00', media: [], stats: [{ value: 216841 }] } };
+  assert.ok((await validate(p, prices)).some((x) => /^stats/.test(x)));
 });
 
 async function repo(meta = {}, caption = good, media = ['a.jpg', 'b.jpg']) {
