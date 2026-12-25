@@ -17,7 +17,7 @@ export async function loadPrices(root) {
 const numbers = (v) =>
   typeof v === 'number' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(numbers) : [];
 
-export function checkCaption(text, prices) {
+export function checkCaption(text, prices, stats = []) {
   const e = [];
   if (!text.trim()) return ['Тайлбар бичвэр хоосон'];
   const phones = text.match(/(?<!\d)\d{4}[ -]?\d{4}(?!\d)/g)?.map((p) => p.replace(/\D/g, '')) ?? [];
@@ -25,9 +25,13 @@ export function checkCaption(text, prices) {
   for (const p of phones) if (!prices.phones.includes(p)) e.push(`Зөвшөөрөөгүй утас: ${p}`);
   const { on, phones: _, ...only } = prices;
   const ok = new Set(numbers(only));
-  for (const m of text.match(/\d{1,3}(?:[,.' ]\d{3})+(?!\d)/g) ?? []) {
-    const n = Number(m.replace(/\D/g, ''));
-    if (n >= 100000 && !ok.has(n)) e.push(`Үнийн файлд байхгүй дүн: ${m}`);
+  const cited = new Set(stats.map((s) => s.value));
+  for (const m of text.matchAll(/\d{1,3}(?:[,.' ]\d{3})+(?!\d)/g)) {
+    const n = Number(m[0].replace(/\D/g, ''));
+    if (n < 100000 || ok.has(n)) continue;
+    // Статистик тоо эх сурвалжтай байна; ₮-тэй дүнд энэ зөвшөөрөл үйлчлэхгүй
+    const money = /^\s*(₮|төг)/i.test(text.slice(m.index + m[0].length));
+    if (money || !cited.has(n)) e.push(`Үнийн файлд байхгүй дүн: ${m[0]}`);
   }
   if (/\d\s*(сая|мянга)/i.test(text)) e.push('Үнийг бүтнээр бич: «10 сая» биш «10,000,000»');
   if (/\d{6,}\s*(₮|төг)/i.test(text)) e.push('Үнийг таслалтай бич: 10,000,000');
@@ -62,7 +66,7 @@ export async function loadPosts(root) {
 export async function validate(p, prices, now = Date.now(), { future = true } = {}) {
   const e = [...p.errors];
   if (!p.meta || p.caption === undefined) return e;
-  const { status, publish_at: at, type, media } = p.meta;
+  const { status, publish_at: at, type, media, stats = [] } = p.meta;
   if (!['draft', 'ready'].includes(status)) e.push('status нь draft эсвэл ready байна');
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d$/.test(at ?? '') || Number.isNaN(Date.parse(at)))
     e.push('publish_at жишээ: 2027-01-05T20:00:00+08:00');
@@ -85,5 +89,7 @@ export async function validate(p, prices, now = Date.now(), { future = true } = 
       } catch { e.push(`Файл алга: ${f}`); }
     }
   }
-  return [...e, ...checkCaption(p.caption, prices)];
+  const okStats = Array.isArray(stats) && stats.every((s) => Number.isInteger(s?.value) && typeof s.source === 'string' && s.source.trim());
+  if (!okStats) e.push('stats жишээ: [{"value": 216841, "source": "ҮСХ, 2019"}]');
+  return [...e, ...checkCaption(p.caption, prices, okStats ? stats : [])];
 }

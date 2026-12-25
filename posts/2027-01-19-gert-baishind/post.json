@@ -1,0 +1,29 @@
+{
+  "status": "draft",
+  "publish_at": "2027-01-19T20:00:00+08:00",
+  "type": "photos",
+  "media": [
+    "1.jpg",
+    "2.jpg",
+    "3.jpg",
+    "4.jpg"
+  ],
+  "stats": [
+    {
+      "value": 1005785,
+      "source": "ҮСХ, Хүн ам, орон сууцны завсрын тооллого 2025, хүснэгт 91, х.284: https://www.1212.mn/uploads/1787725572228-Population%20census%202025.pdf"
+    },
+    {
+      "value": 392878,
+      "source": "ҮСХ, Хүн ам, орон сууцны завсрын тооллого 2025, хүснэгт 91, х.284: https://www.1212.mn/uploads/1787725572228-Population%20census%202025.pdf"
+    },
+    {
+      "value": 336435,
+      "source": "ҮСХ, Хүн ам, орон сууцны завсрын тооллого 2025, хүснэгт 91, х.284: https://www.1212.mn/uploads/1787725572228-Population%20census%202025.pdf"
+    },
+    {
+      "value": 250263,
+      "source": "ҮСХ, Хүн ам, орон сууцны завсрын тооллого 2025, хүснэгт 91, х.284: https://www.1212.mn/uploads/1787725572228-Population%20census%202025.pdf"
+    }
+  ]
+}
