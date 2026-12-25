@@ -1,0 +1,13 @@
+{
+  "name": "dunzen-torkh-autopost",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node src/cli.mjs check",
+    "preview": "node src/cli.mjs preview",
+    "token": "node src/cli.mjs token",
+    "publish-posts": "node src/cli.mjs publish",
+    "test": "node --test"
+  }
+}

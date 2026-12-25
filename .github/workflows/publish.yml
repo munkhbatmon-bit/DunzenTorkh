@@ -1,0 +1,38 @@
+name: Facebook-д товлох
+on:
+  push:
+    branches: [main]
+    paths: ['posts/**']
+  schedule:
+    - cron: '17 1 * * *' # өдөр бүр Улаанбаатарын 09:17
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'token = зөвхөн токен шалгах, publish = товлох'
+        type: choice
+        options: [token, publish]
+        default: token
+permissions:
+  contents: write
+concurrency:
+  group: facebook-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: node src/cli.mjs "$MODE"
+        env:
+          MODE: ${{ inputs.mode || 'publish' }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          FB_API_VERSION: ${{ vars.FB_API_VERSION }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
